@@ -1,0 +1,6 @@
+.build/
+node_modules/
+data/
+src/generated/
+.wrangler/
+.DS_Store

@@ -1,0 +1,54 @@
+# vivace instance: status.armands.dev
+#
+# Deployment overlay for the vivace status page (see ../vivace).
+# The core code lives in the vivace repo; this repo only carries the
+# instance-specific files (config, skin, wrangler setup) plus the deploy
+# script that merges them over a vivace checkout.
+
+page:
+  title: "Armands — státusz"
+  description: "Szolgáltatásaim élő elérhetősége."
+  lang: hu
+  links:
+    - label: "armands.dev"
+      url: "https://armands.dev"
+    - label: "Blog"
+      url: "https://armands.blog"
+
+history_days: 90
+
+# Measurement runs on GitLab CI (../uptime) — an independent service — and
+# pushes results here. This instance only stores and displays them.
+ingest:
+  enabled: true
+
+services:
+  - id: armands-dev
+    name: armands.dev
+    url: https://armands.dev/
+    interval_min: 15
+
+  - id: armands-site
+    name: armands.site
+    url: https://armands.site/
+    interval_min: 15
+
+  - id: armands-blog
+    name: armands.blog
+    url: https://armands.blog/
+    interval_min: 15
+
+  - id: armands-cv
+    name: armands.cv
+    url: https://armands.cv/
+    interval_min: 15
+
+  - id: neumann-armands-dev
+    name: neumann.armands.dev
+    url: https://neumann.armands.dev/
+    interval_min: 15
+
+  - id: bar-armands-dev
+    name: bar.armands.dev
+    url: https://bar.armands.dev/
+    interval_min: 15

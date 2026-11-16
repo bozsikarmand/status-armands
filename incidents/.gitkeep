@@ -1,0 +1,11 @@
+# Incidents are markdown files with YAML front matter.
+# Format: https://github.com/vivace-sh/vivace/blob/main/docs/config-reference.md
+# Ongoing incident (no `end`) example:
+#
+# ---
+# service: armands-blog        # service id from status.yml, or "all"
+# severity: major              # degraded | partial | major | maintenance
+# start: 2026-11-16T14:30:00Z
+# ---
+#
+# What happened, in markdown. Deploy with ./deploy.sh to publish.

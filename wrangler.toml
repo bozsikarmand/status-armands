@@ -1,0 +1,18 @@
+name = "armands-status"
+main = "src/platforms/cloudflare/worker.js"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./web"
+
+# status.armands.dev must be DNS-on-Cloudflare for custom_domain to work.
+routes = [{ pattern = "status.armands.dev", custom_domain = true }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "armands-status"
+database_id = "REPLACE_ME" # npx wrangler d1 create armands-status
+
+# No [triggers] on purpose: this instance is display-only (Mode B).
+# Checks arrive from the independent GitLab CI job in ../uptime via
+# POST /api/ingest — see ../vivace/docs/self-hosting.md.
