@@ -1,6 +1,6 @@
-# status.armands.dev theme — built on the armands design tokens
-# (see armands-ui: dark #2D2A2E/#FFD866, light #f8f5ef/#2c7788).
-# Structure follows vivace web/theme.css; only tokens differ.
+/* status.armands.dev theme — built on the armands design tokens
+   (see armands-ui: dark #2D2A2E/#FFD866, light #f8f5ef/#2c7788).
+   Structure follows vivace web/theme.css; only tokens differ. */
 
 :root {
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;

@@ -27,6 +27,7 @@ mkdir -p "$BUILD_DIR"
 rsync -a \
   --exclude node_modules --exclude .git --exclude data --exclude .build \
   --exclude 'src/generated' --exclude 'status.yml' --exclude 'wrangler.toml' \
+  --exclude '/incidents' \
   "$VIVACE_DIR"/ "$BUILD_DIR"/
 
 echo "▸ applying instance overlay"
