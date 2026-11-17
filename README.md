@@ -3,7 +3,7 @@
 A [vivace](../vivace) instance showing live availability of the armands sites.
 
 - **Display + storage:** Cloudflare Worker (`armands-status`) + D1 — deployed from this repo via `./deploy.sh`.
-- **Measurement:** independent — the scheduled GitLab CI job in [`../uptime`](../uptime) checks every URL and pushes results to `POST /api/ingest`. No Cloudflare cron here on purpose.
+- **Measurement:** independent — a scheduled GitLab CI job **in this repo** (`.gitlab-ci.yml` → `tools/check-and-push.mjs`) reads `status.yml` and pushes results to `POST /api/ingest`. No Cloudflare cron here on purpose.
 
 ## Setup (first run)
 

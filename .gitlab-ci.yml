@@ -1,0 +1,19 @@
+# Scheduled availability check → status.armands.dev.
+#
+# Reads the service list from this repo's own status.yml (single source of
+# truth), checks each URL, pushes results to the vivace ingest endpoint,
+# and fails the job on error so GitLab sends the e-mail alert.
+#
+# Required CI variables (Settings > CI/CD > Variables, masked):
+#   INGEST_URL   = https://status.armands.dev/api/ingest
+#   INGEST_TOKEN = (see ~/.config/vivace-ingest-token)
+# Plus a schedule (Build > Pipeline schedules) — hourly recommended.
+check:
+  image: node:22-alpine
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: manual
+  script:
+    - npm install --no-save --no-audit --no-fund yaml@2
+    - node tools/check-and-push.mjs
