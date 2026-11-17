@@ -52,3 +52,13 @@ services:
     name: bar.armands.dev
     url: https://bar.armands.dev/
     interval_min: 15
+
+  - id: labs-armands-dev
+    name: labs.armands.dev
+    url: https://labs.armands.dev/
+    interval_min: 15
+
+  - id: kesesfigyelo-armands-dev
+    name: kesesfigyelo.armands.dev
+    url: https://kesesfigyelo.armands.dev/
+    interval_min: 15
