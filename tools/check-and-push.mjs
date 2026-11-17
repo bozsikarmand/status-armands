@@ -70,7 +70,11 @@ if (ingestUrl && token) {
     body: JSON.stringify({ checks: results }),
   });
   console.log(`ingest -> HTTP ${res.status} ${await res.text()}`);
-  if (!res.ok) process.exit(2);
+  if (!res.ok) {
+    // Checks were fine — a push failure (e.g. temporary D1 quota) must not
+    // trigger the e-mail alert. Warn only.
+    console.error(`WARNING: ingest failed HTTP ${res.status} — not failing the job`);
+  }
 } else {
   console.log('INGEST_URL/INGEST_TOKEN not set — skipping status page push');
 }
