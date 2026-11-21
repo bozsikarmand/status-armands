@@ -6,9 +6,14 @@
 # script that merges them over a vivace checkout.
 
 page:
-  title: "Armands — státusz"
-  description: "Szolgáltatásaim élő elérhetősége."
+  title:
+    hu: "Armands — státusz"
+    en: "Armands — status"
+  description:
+    hu: "Szolgáltatásaim élő elérhetősége."
+    en: "Live availability of my services."
   lang: hu
+  langs: [hu, en]
   links:
     - label: "armands.dev"
       url: "https://armands.dev"

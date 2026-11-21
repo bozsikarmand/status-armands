@@ -67,6 +67,35 @@ body {
 .site-header { padding: 2.5rem 0 1rem; }
 .site-header h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
 
+/* struktúra: vivace core theme.css-szel szinkronban tartandó */
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.header-row p { margin: 0.5rem 0 0; }
+
+.lang-switch { display: flex; gap: 0.35rem; margin-top: 0.5rem; }
+.lang-switch button {
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.lang-switch button:hover { color: var(--accent); border-color: var(--accent); }
+.lang-switch button.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text, #fff);
+}
+
 .muted { color: var(--muted); }
 .small { font-size: 0.8rem; }
 
