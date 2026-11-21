@@ -30,7 +30,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  /* kikapcsol, amint a JS átveszi a témakezelést (data-vivace-managed) */
+  :root:not([data-vivace-managed]) {
     --bg: #2D2A2E;
     --surface: #262326;
     --text: #FCFCFA;
@@ -95,6 +96,21 @@ body {
   border-color: var(--accent);
   color: var(--accent-text, #fff);
 }
+
+.header-switches { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+.header-switches .lang-switch { margin-top: 0; }
+.theme-switch {
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0.32rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+}
+.theme-switch:hover { color: var(--accent); border-color: var(--accent); }
 
 .muted { color: var(--muted); }
 .small { font-size: 0.8rem; }

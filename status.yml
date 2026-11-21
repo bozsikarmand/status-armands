@@ -20,6 +20,31 @@ page:
     - label: "Blog"
       url: "https://armands.blog"
 
+# Colour theme: the visitor can switch light/dark (stored in localStorage,
+# system preference as default) — same behaviour as the other armands sites.
+# The tokens below mirror web/theme.css; the prefers-color-scheme block there
+# remains the no-JS fallback.
+dark_mode: toggle
+
+dark:
+  --bg: "#2D2A2E"
+  --surface: "#262326"
+  --text: "#FCFCFA"
+  --muted: "#bdbdbd"
+  --border: "#7e8082"
+  --accent: "#FFD866"
+  --accent-text: "#212121"
+  --shadow: "none"
+  --ok: "#7bc275"
+  --ok-soft: "#26321f"
+  --warn: "#FFD866"
+  --warn-soft: "#38310f"
+  --bad: "#ff6188"
+  --bad-soft: "#3d1622"
+  --maint: "#a9a2e8"
+  --maint-soft: "#241f38"
+  --none: "#403E41"
+
 history_days: 90
 
 # Measurement runs on GitLab CI (../uptime) — an independent service — and
