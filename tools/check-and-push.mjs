@@ -8,11 +8,20 @@
 //
 // Env: INGEST_URL, INGEST_TOKEN (CI variables). Without them the script
 // only checks and reports.
+//
+// Flags / local use:
+//   --dry-run            check and print the ingest payload, never POST
+//   STATUS_FILE=path     read services from another YAML file (tests)
 
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import YAML from 'yaml';
 
-const config = YAML.parse(readFileSync(new URL('../status.yml', import.meta.url), 'utf8'));
+const dryRun = process.argv.includes('--dry-run');
+const statusFile = process.env.STATUS_FILE
+  ? resolve(process.env.STATUS_FILE)
+  : new URL('../status.yml', import.meta.url);
+const config = YAML.parse(readFileSync(statusFile, 'utf8'));
 const services = config.services ?? [];
 if (!services.length) {
   console.error('status.yml has no services');
@@ -63,7 +72,10 @@ for (const s of services) {
   });
 }
 
-if (ingestUrl && token) {
+if (dryRun) {
+  console.log(`--dry-run: not pushing. Payload${ingestUrl ? ` for ${ingestUrl}` : ''}:`);
+  console.log(JSON.stringify({ checks: results }, null, 2));
+} else if (ingestUrl && token) {
   const res = await fetch(ingestUrl, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },

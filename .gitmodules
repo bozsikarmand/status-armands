@@ -1,0 +1,3 @@
+[submodule "vendor/vivace"]
+	path = vendor/vivace
+	url = https://github.com/bozsikarmand/vivace.git

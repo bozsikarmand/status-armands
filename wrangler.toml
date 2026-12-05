@@ -14,5 +14,5 @@ database_name = "armands-status"
 database_id = "1348c0aa-734e-40a2-a93b-b960c9d1606b"
 
 # No [triggers] on purpose: this instance is display-only (Mode B).
-# Checks arrive from the independent GitLab CI job in ../uptime via
-# POST /api/ingest — see ../vivace/docs/self-hosting.md.
+# Checks arrive from the independent GitLab CI job in this repo
+# (.gitlab-ci.yml -> tools/check-and-push.mjs) via POST /api/ingest.

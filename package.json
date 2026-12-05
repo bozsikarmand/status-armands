@@ -1,0 +1,17 @@
+{
+  "name": "status-armands",
+  "private": true,
+  "description": "Deployment overlay for vivace: status.armands.dev",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "local": "node tools/local.mjs",
+    "check": "node tools/check-and-push.mjs --dry-run",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0"
+  }
+}

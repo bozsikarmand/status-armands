@@ -47,7 +47,7 @@ dark:
 
 history_days: 90
 
-# Measurement runs on GitLab CI (../uptime) — an independent service — and
+# Measurement runs on GitLab CI (this repo's .gitlab-ci.yml) — independent — and
 # pushes results here. This instance only stores and displays them.
 ingest:
   enabled: true
