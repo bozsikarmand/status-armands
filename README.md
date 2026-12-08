@@ -1,6 +1,24 @@
+**English** · [Magyar](README.hu.md)
+
 # status.armands.dev
 
 A [vivace](https://github.com/bozsikarmand/vivace) instance showing live availability of the armands sites.
+
+## Status
+
+Active since November 2026. The page is bilingual (Hungarian by default, with
+an English switch) and has a light/dark toggle that defaults to the system
+preference. The checker job moved here from the earlier `uptime` repo, so
+the service list exists in one place only.
+
+## What it monitors
+
+The service list lives in `status.yml` (single source of truth for both the
+page and the checker). It currently holds eight sites, each checked every
+15 minutes: armands.dev, armands.site, armands.blog, armands.cv,
+neumann.armands.dev, bar.armands.dev, labs.armands.dev and
+kesesfigyelo.armands.dev (Késésfigyelő – Budapest transit delay tracker).
+History is kept for 90 days.
 
 ## For reviewers
 
@@ -37,10 +55,27 @@ to override it. If you cloned without `--recurse-submodules`, run `git
 submodule update --init`, or point `VIVACE_DIR` at any vivace checkout
 (`../vivace` is used as a fallback, as in `deploy.sh`).
 
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `status.yml` | Page settings, colour tokens and the monitored services |
+| `incidents/` | Incident posts (Markdown with front matter); empty for now |
+| `web/theme.css` | The skin |
+| `wrangler.toml` | Cloudflare Worker `armands-status`, D1 binding, custom domain; no cron trigger |
+| `deploy.sh` | Merges the overlay onto a vivace checkout in `.build/` and deploys |
+| `tools/check-and-push.mjs` | Independent checker run by GitLab CI |
+| `tools/local.mjs` | Local run on vivace's Node server (`npm run local`) |
+| `test/` | `node:test` tests for the checker |
+| `vendor/vivace` | vivace, pinned as a git submodule |
+| `.gitlab-ci.yml` | Scheduled `check` job |
+
 ## Production
 
 - **Display + storage:** Cloudflare Worker (`armands-status`) + D1 — deployed from this repo via `./deploy.sh`.
-- **Measurement:** independent — a scheduled GitLab CI job **in this repo** (`.gitlab-ci.yml` → `tools/check-and-push.mjs`) reads `status.yml` and pushes results to `POST /api/ingest`. No Cloudflare cron here on purpose.
+- **Measurement:** independent — a scheduled GitLab CI job **in this repo** (`.gitlab-ci.yml` → `tools/check-and-push.mjs`) reads `status.yml` and pushes results to `POST /api/ingest`. No Cloudflare cron here on purpose: the checks run outside the infrastructure that serves the page.
+- **Checker behaviour:** a `GET` per service (10 s default timeout, `expect_status` 200 unless set), one batch POST with a bearer token. A failed check fails the job, so GitLab sends its e-mail alert; a failed ingest is only a warning.
+- **CI variables** (names only): `INGEST_URL`, `INGEST_TOKEN`. The job runs on a pipeline schedule, or manually from the web UI.
 
 ## Setup (first run)
 
@@ -68,3 +103,11 @@ npx wrangler secret put INGEST_TOKEN
 `VIVACE_DIR`, e.g. `VIVACE_DIR=vendor/vivace ./deploy.sh`). The `.build/`
 directory is a throwaway merge of vivace core + this overlay, shared by
 `deploy.sh` and `npm run local`; it is gitignored.
+
+## Licence
+
+No licence file in this repo. vivace itself is [MIT](https://github.com/bozsikarmand/vivace/blob/main/LICENSE).
+
+## Author
+
+Armand Viktor Bozsik
