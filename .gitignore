@@ -4,3 +4,6 @@ data/
 src/generated/
 .wrangler/
 .DS_Store
+
+# Local Claude Code notes
+CLAUDE.md
