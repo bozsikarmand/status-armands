@@ -2,7 +2,8 @@
 
 # status.armands.dev
 
-Egy [vivace](https://github.com/bozsikarmand/vivace)-példány, amely az armands-oldalak élő elérhetőségét mutatja.
+Egy [vivace](https://github.com/bozsikarmand/vivace)-példány, amely az armands-oldalak élő elérhetőségét mutatja:
+<https://status.armands.dev>.
 
 ## Állapot
 

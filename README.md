@@ -2,7 +2,8 @@
 
 # status.armands.dev
 
-A [vivace](https://github.com/bozsikarmand/vivace) instance showing live availability of the armands sites.
+A [vivace](https://github.com/bozsikarmand/vivace) instance showing live availability of the armands sites:
+<https://status.armands.dev>.
 
 ## Status
 
