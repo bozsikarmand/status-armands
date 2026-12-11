@@ -92,3 +92,12 @@ services:
     name: kesesfigyelo.armands.dev
     url: https://kesesfigyelo.armands.dev/
     interval_min: 15
+
+  # The gtfsrt-delays collector on the Hetzner server. /healthz answers 503
+  # when the database is down or the last stored minute is older than 5 minutes;
+  # it is the only path the tunnel exposes on this hostname.
+  - id: gtfsrt-armands-dev
+    name: gtfsrt-delays (collector)
+    url: https://gtfsrt.armands.dev/healthz
+    interval_min: 15
+    expect_body: '"status":"ok"'
