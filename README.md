@@ -83,7 +83,7 @@ submodule update --init`, or point `VIVACE_DIR` at any vivace checkout
 ```bash
 # 1. database
 npx wrangler d1 create armands-status     # paste database_id into wrangler.toml
-npx wrangler d1 execute armands-status --remote --file=../vivace/schema.sql   # schema.sql lives in vivace
+npx wrangler d1 execute armands-status --remote --file=vendor/vivace/schema.sql   # schema.sql comes from the vivace submodule
 
 # 2. token for the CI checker (same value as this repo's GitLab CI variable INGEST_TOKEN)
 npx wrangler secret put INGEST_TOKEN

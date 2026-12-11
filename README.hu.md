@@ -85,7 +85,7 @@ bármely vivace-checkoutra (tartalékként a `../vivace` szolgál, mint a
 ```bash
 # 1. adatbázis
 npx wrangler d1 create armands-status     # a database_id-t másold a wrangler.toml-ba
-npx wrangler d1 execute armands-status --remote --file=../vivace/schema.sql   # a schema.sql a vivace-ban van
+npx wrangler d1 execute armands-status --remote --file=vendor/vivace/schema.sql   # a schema.sql a vivace submodule-ból jön
 
 # 2. token a CI-ellenőrzőhöz (ugyanaz az érték, mint a repó INGEST_TOKEN GitLab CI-változója)
 npx wrangler secret put INGEST_TOKEN
