@@ -7,11 +7,12 @@
 # Required CI variables (Settings > CI/CD > Variables, masked):
 #   INGEST_URL   = https://status.armands.dev/api/ingest
 #   INGEST_TOKEN = (see ~/.config/vivace-ingest-token)
-# Plus a schedule (Build > Pipeline schedules) — hourly recommended.
+# Manual runs only: the 15-minute schedule runs on GitHub Actions
+# (.github/workflows/check.yml), because the GitLab.com free tier has 400
+# compute minutes a month.
 check:
   image: node:22-alpine
   rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
     - if: $CI_PIPELINE_SOURCE == "web"
       when: manual
   script:

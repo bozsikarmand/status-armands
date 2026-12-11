@@ -32,8 +32,8 @@ Ez a repó **telepítési overlay**, nem alkalmazás: a státuszoldal kódja a
 `vendor/vivace` git-almodulként rögzítve). Ez a repó csak a példányhoz tartozó
 fájlokat hordozza: `status.yml` (a figyelt oldalak), `web/theme.css` (a skin),
 `wrangler.toml` (Cloudflare Worker + D1-kötés), a telepítő szkript, valamint a
-független ellenőrző, a `tools/check-and-push.mjs`, amelyet ütemezett GitLab
-CI-job futtat.
+független ellenőrző, a `tools/check-and-push.mjs`, amelyet egy ütemezett
+GitHub Actions-workflow futtat 15 percenként.
 
 Helyi futtatás – Cloudflare-fiók nélkül, Node.js 22.13+:
 
@@ -72,18 +72,20 @@ bármely vivace-checkoutra (tartalékként a `../vivace` szolgál, mint a
 | `web/theme.css` | A skin |
 | `wrangler.toml` | `armands-status` Cloudflare Worker, D1-kötés, egyedi domain; nincs cron trigger |
 | `deploy.sh` | Az overlayt egy vivace-checkoutra fésüli a `.build/`-ben, majd telepít |
-| `tools/check-and-push.mjs` | Független ellenőrző, a GitLab CI futtatja |
+| `tools/check-and-push.mjs` | Független ellenőrző, a GitHub Actions futtatja |
 | `tools/local.mjs` | Helyi futtatás a vivace Node-szerverén (`npm run local`) |
 | `test/` | `node:test` tesztek az ellenőrzőhöz |
 | `vendor/vivace` | A vivace, git-almodulként rögzítve |
-| `.gitlab-ci.yml` | Ütemezett `check` job |
+| `.github/workflows/check.yml` | Ütemezett `check` workflow (15 percenként) |
+| `.gitlab-ci.yml` | Ugyanez az ellenőrzés, csak kézi futtatásra |
 
 ## Éles üzem
 
 - **Megjelenítés + tárolás:** Cloudflare Worker (`armands-status`) + D1 – ebből a repóból telepítve a `./deploy.sh` segítségével.
-- **Mérés:** független – egy ütemezett GitLab CI-job **ebben a repóban** (`.gitlab-ci.yml` → `tools/check-and-push.mjs`) beolvassa a `status.yml`-t, és az eredményeket a `POST /api/ingest` végpontra küldi. Cloudflare-cron szándékosan nincs: az ellenőrzés az oldalt kiszolgáló infrastruktúrán kívül fut.
-- **Az ellenőrző működése:** szolgáltatásonként egy `GET` (alapból 10 s időkorlát, `expect_status` 200, ha nincs más megadva), majd egyetlen kötegelt POST bearer tokennel. Sikertelen ellenőrzésnél a job elbukik, így a GitLab e-mailben riaszt; a sikertelen beküldés csak figyelmeztetés.
-- **CI-változók** (csak a nevek): `INGEST_URL`, `INGEST_TOKEN`. A job pipeline-ütemezésre fut, vagy kézzel a webes felületről.
+- **Mérés:** független – egy ütemezett GitHub Actions-workflow **ebben a repóban** (`.github/workflows/check.yml` → `tools/check-and-push.mjs`, 15 percenként) beolvassa a `status.yml`-t, és az eredményeket a `POST /api/ingest` végpontra küldi. Cloudflare-cron szándékosan nincs: az ellenőrzés az oldalt kiszolgáló infrastruktúrán kívül fut.
+- **Az ellenőrző működése:** szolgáltatásonként egy `GET` (alapból 10 s időkorlát, `expect_status` 200, ha nincs más megadva), majd egyetlen kötegelt POST bearer tokennel. A `cookies: true` sütikkel követi az átirányításokat (pl. APEX-hez). Sikertelen ellenőrzésnél a futás elbukik, így a GitHub e-mailben riaszt; a sikertelen beküldés csak figyelmeztetés.
+- **Miért GitHub Actions:** nyilvános repóban az Actions-percek ingyenesek. A GitLab.com ingyenes kerete (havi 400 perc) nem bírna el 15 perces ütemezést, ezért a GitLab-job csak kézi futtatásra maradt.
+- **Repó-secretek** (csak a nevek): `INGEST_URL`, `INGEST_TOKEN`. A workflow ütemezésre fut, vagy kézzel (`workflow_dispatch`).
 
 ## Beállítás (első futtatás)
 
@@ -92,7 +94,7 @@ bármely vivace-checkoutra (tartalékként a `../vivace` szolgál, mint a
 npx wrangler d1 create armands-status     # a database_id-t másold a wrangler.toml-ba
 npx wrangler d1 execute armands-status --remote --file=vendor/vivace/schema.sql   # a schema.sql a vivace submodule-ból jön
 
-# 2. token a CI-ellenőrzőhöz (ugyanaz az érték, mint a repó INGEST_TOKEN GitLab CI-változója)
+# 2. token az ellenőrzőhöz (ugyanaz az érték, mint a repó INGEST_TOKEN GitHub-secretje)
 npx wrangler secret put INGEST_TOKEN
 
 # 3. telepítés (az egyedi domainhez a status.armands.dev DNS-ének Cloudflare-en kell lennie)

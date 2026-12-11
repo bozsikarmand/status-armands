@@ -1,0 +1,40 @@
+# Scheduled availability check → status.armands.dev.
+#
+# Reads the service list from this repo's own status.yml (single source of
+# truth), checks each URL, pushes the results to the vivace ingest endpoint,
+# and fails the run on a failed check, so GitHub sends the failure e-mail.
+#
+# Repository secrets: INGEST_URL (https://status.armands.dev/api/ingest) and
+# INGEST_TOKEN (see ~/.config/vivace-ingest-token).
+#
+# Runs on GitHub Actions because Actions minutes are free for public
+# repositories; the GitLab.com free tier (400 minutes a month) cannot carry a
+# 15-minute schedule. Scheduled runs can start a few minutes late.
+name: check
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-audit --no-fund yaml@2
+      - run: node tools/check-and-push.mjs
+        env:
+          INGEST_URL: ${{ secrets.INGEST_URL }}
+          INGEST_TOKEN: ${{ secrets.INGEST_TOKEN }}

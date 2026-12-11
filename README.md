@@ -32,7 +32,8 @@ code lives in [vivace](https://github.com/bozsikarmand/vivace) (pinned here as
 the git submodule `vendor/vivace`). This repo carries only the instance files —
 `status.yml` (the monitored sites), `web/theme.css` (the skin), `wrangler.toml`
 (Cloudflare Worker + D1 binding), the deploy script, and the independent
-checker `tools/check-and-push.mjs` that a scheduled GitLab CI job runs.
+checker `tools/check-and-push.mjs` that a scheduled GitHub Actions workflow runs
+every 15 minutes.
 
 Run it locally — no Cloudflare account, Node.js 22.13+:
 
@@ -69,18 +70,20 @@ submodule update --init`, or point `VIVACE_DIR` at any vivace checkout
 | `web/theme.css` | The skin |
 | `wrangler.toml` | Cloudflare Worker `armands-status`, D1 binding, custom domain; no cron trigger |
 | `deploy.sh` | Merges the overlay onto a vivace checkout in `.build/` and deploys |
-| `tools/check-and-push.mjs` | Independent checker run by GitLab CI |
+| `tools/check-and-push.mjs` | Independent checker run by GitHub Actions |
 | `tools/local.mjs` | Local run on vivace's Node server (`npm run local`) |
 | `test/` | `node:test` tests for the checker |
 | `vendor/vivace` | vivace, pinned as a git submodule |
-| `.gitlab-ci.yml` | Scheduled `check` job |
+| `.github/workflows/check.yml` | Scheduled `check` workflow (every 15 minutes) |
+| `.gitlab-ci.yml` | The same check, manual runs only |
 
 ## Production
 
 - **Display + storage:** Cloudflare Worker (`armands-status`) + D1 — deployed from this repo via `./deploy.sh`.
-- **Measurement:** independent — a scheduled GitLab CI job **in this repo** (`.gitlab-ci.yml` → `tools/check-and-push.mjs`) reads `status.yml` and pushes results to `POST /api/ingest`. No Cloudflare cron here on purpose: the checks run outside the infrastructure that serves the page.
-- **Checker behaviour:** a `GET` per service (10 s default timeout, `expect_status` 200 unless set), one batch POST with a bearer token. A failed check fails the job, so GitLab sends its e-mail alert; a failed ingest is only a warning.
-- **CI variables** (names only): `INGEST_URL`, `INGEST_TOKEN`. The job runs on a pipeline schedule, or manually from the web UI.
+- **Measurement:** independent — a scheduled GitHub Actions workflow **in this repo** (`.github/workflows/check.yml` → `tools/check-and-push.mjs`, every 15 minutes) reads `status.yml` and pushes results to `POST /api/ingest`. No Cloudflare cron here on purpose: the checks run outside the infrastructure that serves the page.
+- **Checker behaviour:** a `GET` per service (10 s default timeout, `expect_status` 200 unless set), one batch POST with a bearer token. `cookies: true` follows redirects with a cookie jar, for apps such as APEX. A failed check fails the run, so GitHub sends its e-mail alert; a failed ingest is only a warning.
+- **Why GitHub Actions:** Actions minutes are free for public repositories. The GitLab.com free tier (400 compute minutes a month) could not carry a 15-minute schedule, so the GitLab job is kept for manual runs only.
+- **Repository secrets** (names only): `INGEST_URL`, `INGEST_TOKEN`. The workflow runs on its schedule, or by hand (`workflow_dispatch`).
 
 ## Setup (first run)
 
@@ -89,7 +92,7 @@ submodule update --init`, or point `VIVACE_DIR` at any vivace checkout
 npx wrangler d1 create armands-status     # paste database_id into wrangler.toml
 npx wrangler d1 execute armands-status --remote --file=vendor/vivace/schema.sql   # schema.sql comes from the vivace submodule
 
-# 2. token for the CI checker (same value as this repo's GitLab CI variable INGEST_TOKEN)
+# 2. token for the checker (same value as this repo's GitHub secret INGEST_TOKEN)
 npx wrangler secret put INGEST_TOKEN
 
 # 3. deploy (status.armands.dev must be DNS-on-Cloudflare for the custom domain)
