@@ -93,6 +93,23 @@ services:
     url: https://kesesfigyelo.armands.dev/
     interval_min: 15
 
+  # The two live demos of the Késésfigyelő: Laravel on the Hetzner server and
+  # Oracle APEX on MaxAPEX. APEX redirects until its session cookie comes back,
+  # so that check follows redirects with a cookie jar.
+  - id: kesesfigyelo-laravel
+    name: Késésfigyelő – Laravel demo
+    url: https://kesesfigyelo-laravel.armands.dev/
+    interval_min: 15
+    expect_body: kfg-nav-brand
+
+  - id: kesesfigyelo-apex
+    name: Késésfigyelő – Oracle APEX demo
+    url: https://kesesfigyelo-apex.armands.dev/ords/r/kfg/kesfig/
+    interval_min: 15
+    timeout_ms: 20000
+    cookies: true
+    expect_body: kesfig/elemzes
+
   # The gtfsrt-delays collector on the Hetzner server. /healthz answers 503
   # when the database is down or the last stored minute is older than 5 minutes;
   # it is the only path the tunnel exposes on this hostname.

@@ -12,6 +12,10 @@
 // Flags / local use:
 //   --dry-run            check and print the ingest payload, never POST
 //   STATUS_FILE=path     read services from another YAML file (tests)
+//
+// Per-service options besides url: method, expect_status (default 200),
+// expect_body (substring), timeout_ms (default 10000), cookies (true: follow
+// redirects with a cookie jar).
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -31,6 +35,29 @@ if (!services.length) {
 const ingestUrl = process.env.INGEST_URL;
 const token = process.env.INGEST_TOKEN;
 
+// Follows redirects by hand, carrying cookies like a browser. Needed for apps
+// such as Oracle APEX that redirect until a session cookie comes back.
+async function fetchWithCookies(url, init, maxRedirects = 10) {
+  const jar = new Map();
+  for (let i = 0; i <= maxRedirects; i++) {
+    const cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+    const res = await fetch(url, {
+      ...init,
+      redirect: 'manual',
+      headers: { ...init.headers, ...(cookie ? { cookie } : {}) },
+    });
+    for (const c of res.headers.getSetCookie?.() ?? []) {
+      const [pair] = c.split(';');
+      const eq = pair.indexOf('=');
+      if (eq > 0) jar.set(pair.slice(0, eq).trim(), pair.slice(eq + 1).trim());
+    }
+    const location = res.headers.get('location');
+    if (res.status < 300 || res.status >= 400 || !location) return res;
+    url = new URL(location, url).href;
+  }
+  throw new Error(`more than ${maxRedirects} redirects`);
+}
+
 const results = [];
 for (const s of services) {
   const started = Date.now();
@@ -40,12 +67,14 @@ for (const s of services) {
   let status_code = null;
   let error = null;
   try {
-    const res = await fetch(s.url, {
+    const init = {
       method: s.method ?? 'GET',
-      redirect: 'follow',
       signal: controller.signal,
       headers: { 'user-agent': 'vivace-ci-checker/0.1', accept: '*/*' },
-    });
+    };
+    const res = s.cookies
+      ? await fetchWithCookies(s.url, init)
+      : await fetch(s.url, { ...init, redirect: 'follow' });
     status_code = res.status;
     ok = res.status === (s.expect_status ?? 200) ? 1 : 0;
     if (ok && s.expect_body) {

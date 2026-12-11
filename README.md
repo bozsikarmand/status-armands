@@ -15,11 +15,13 @@ the service list exists in one place only.
 ## What it monitors
 
 The service list lives in `status.yml` (single source of truth for both the
-page and the checker). It currently holds nine services, each checked every
+page and the checker). It currently holds eleven services, each checked every
 15 minutes: armands.dev, armands.site, armands.blog, armands.cv,
 neumann.armands.dev, bar.armands.dev, labs.armands.dev,
-kesesfigyelo.armands.dev (Késésfigyelő – Budapest transit delay tracker) and
-the health endpoint of the gtfsrt-delays collector (gtfsrt.armands.dev/healthz),
+kesesfigyelo.armands.dev (Késésfigyelő – Budapest transit delay tracker), its
+Laravel and Oracle APEX demos (the APEX check follows redirects with a cookie
+jar, `cookies: true`, because APEX redirects until its session cookie comes
+back) and the health endpoint of the gtfsrt-delays collector (gtfsrt.armands.dev/healthz),
 which fails when no minute has been stored for 5 minutes.
 History is kept for 90 days.
 

@@ -15,10 +15,13 @@ ide, így a szolgáltatáslista csak egy helyen létezik.
 ## Mit figyel
 
 A szolgáltatáslista a `status.yml`-ben van (ez az egyetlen forrás az oldal és
-az ellenőrző számára is). Jelenleg kilenc szolgáltatást tartalmaz, mindegyiket
+az ellenőrző számára is). Jelenleg tizenegy szolgáltatást tartalmaz, mindegyiket
 15 percenként ellenőrzi: armands.dev, armands.site, armands.blog, armands.cv,
 neumann.armands.dev, bar.armands.dev, labs.armands.dev,
-kesesfigyelo.armands.dev (Késésfigyelő) és a gtfsrt-delays gyűjtő
+kesesfigyelo.armands.dev (Késésfigyelő), a Késésfigyelő Laravel- és Oracle
+APEX-demója (az APEX-ellenőrzés sütikkel követi az átirányításokat,
+`cookies: true`, mert az APEX addig irányít tovább, amíg vissza nem kapja a
+munkamenet-sütijét) és a gtfsrt-delays gyűjtő
 állapotvégpontja (gtfsrt.armands.dev/healthz), amely hibát jelez, ha 5 perce
 nem került új perc az adatbázisba. Az előzményeket 90 napig őrzi.
 

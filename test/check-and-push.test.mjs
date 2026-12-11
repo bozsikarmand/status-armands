@@ -37,6 +37,11 @@ before(async () => {
   target = await listen((req, res) => {
     if (req.url === '/ok') return res.end('hello world');
     if (req.url === '/wrong-body') return res.end('something else');
+    // Like Oracle APEX: redirects until the session cookie comes back.
+    if (req.url.startsWith('/app')) {
+      if ((req.headers.cookie ?? '').includes('SID=abc')) return res.end('app page');
+      return res.writeHead(302, { location: `/app?try=${Date.now()}`, 'set-cookie': 'SID=abc; Path=/; HttpOnly' }).end();
+    }
     res.writeHead(500).end('boom');
   });
   ingest = await listen((req, res) => {
@@ -106,4 +111,22 @@ test('an ingest failure is only a warning', async () => {
   assert.equal(received.length, 1);
   assert.equal(code, 0);
   assert.match(stderr, /WARNING: ingest failed HTTP 503/);
+});
+
+test('cookies: true follows a session-cookie redirect; without it the check fails', async () => {
+  const file = path.join(path.dirname(statusFile), 'cookies.yml');
+  const base = `http://127.0.0.1:${target.address().port}`;
+  writeFileSync(
+    file,
+    `services:
+  - { id: jar, name: Jar, url: ${base}/app, cookies: true, expect_body: app page }
+  - { id: nojar, name: NoJar, url: ${base}/app }
+`,
+  );
+  const { stdout } = await run(['--dry-run'], { STATUS_FILE: file });
+  const payload = JSON.parse(stdout.slice(stdout.indexOf('{')));
+  const byId = Object.fromEntries(payload.checks.map((c) => [c.service, c]));
+  assert.equal(byId.jar.ok, 1);
+  assert.equal(byId.jar.status_code, 200);
+  assert.equal(byId.nojar.ok, 0);
 });
