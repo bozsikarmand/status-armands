@@ -84,7 +84,7 @@ bármely vivace-checkoutra (tartalékként a `../vivace` szolgál, mint a
 - **Megjelenítés + tárolás:** Cloudflare Worker (`armands-status`) + D1 – ebből a repóból telepítve a `./deploy.sh` segítségével.
 - **Mérés:** független – egy ütemezett GitHub Actions-workflow **ebben a repóban** (`.github/workflows/check.yml` → `tools/check-and-push.mjs`, 15 percenként) beolvassa a `status.yml`-t, és az eredményeket a `POST /api/ingest` végpontra küldi. Cloudflare-cron szándékosan nincs: az ellenőrzés az oldalt kiszolgáló infrastruktúrán kívül fut.
 - **Az ellenőrző működése:** szolgáltatásonként egy `GET` (alapból 10 s időkorlát, `expect_status` 200, ha nincs más megadva), majd egyetlen kötegelt POST bearer tokennel. A `cookies: true` sütikkel követi az átirányításokat (pl. APEX-hez). Sikertelen ellenőrzésnél a futás elbukik, így a GitHub e-mailben riaszt; a sikertelen beküldés csak figyelmeztetés.
-- **Miért GitHub Actions:** nyilvános repóban az Actions-percek ingyenesek. A GitLab.com ingyenes kerete (havi 400 perc) nem bírna el 15 perces ütemezést, ezért a GitLab-job csak kézi futtatásra maradt.
+- **Miért GitHub Actions:** nyilvános repóban az Actions-percek ingyenesek. A GitLab.com ingyenes kerete (havi 400 perc) nem bírna el 15 perces ütemezést, ezért a GitLab-job csak kézi futtatásra maradt. A figyelt zónákon a Cloudflare Bot Fight Mode ki van kapcsolva: ingyenes csomagon nem lehet kivételt adni alóla, és az Actions-futókat megállította (minden ellenőrzés 403-at kapott).
 - **Repó-secretek** (csak a nevek): `INGEST_URL`, `INGEST_TOKEN`. A workflow ütemezésre fut, vagy kézzel (`workflow_dispatch`).
 
 ## Beállítás (első futtatás)

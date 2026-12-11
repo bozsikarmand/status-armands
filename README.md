@@ -82,7 +82,7 @@ submodule update --init`, or point `VIVACE_DIR` at any vivace checkout
 - **Display + storage:** Cloudflare Worker (`armands-status`) + D1 — deployed from this repo via `./deploy.sh`.
 - **Measurement:** independent — a scheduled GitHub Actions workflow **in this repo** (`.github/workflows/check.yml` → `tools/check-and-push.mjs`, every 15 minutes) reads `status.yml` and pushes results to `POST /api/ingest`. No Cloudflare cron here on purpose: the checks run outside the infrastructure that serves the page.
 - **Checker behaviour:** a `GET` per service (10 s default timeout, `expect_status` 200 unless set), one batch POST with a bearer token. `cookies: true` follows redirects with a cookie jar, for apps such as APEX. A failed check fails the run, so GitHub sends its e-mail alert; a failed ingest is only a warning.
-- **Why GitHub Actions:** Actions minutes are free for public repositories. The GitLab.com free tier (400 compute minutes a month) could not carry a 15-minute schedule, so the GitLab job is kept for manual runs only.
+- **Why GitHub Actions:** Actions minutes are free for public repositories. The GitLab.com free tier (400 compute minutes a month) could not carry a 15-minute schedule, so the GitLab job is kept for manual runs only. Cloudflare Bot Fight Mode is off on the monitored zones: on the Free plan it cannot be bypassed, and it challenged the Actions runners (every check returned 403).
 - **Repository secrets** (names only): `INGEST_URL`, `INGEST_TOKEN`. The workflow runs on its schedule, or by hand (`workflow_dispatch`).
 
 ## Setup (first run)
