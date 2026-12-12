@@ -97,13 +97,17 @@ services:
   # Oracle APEX on MaxAPEX. APEX redirects until its session cookie comes back,
   # so that check follows redirects with a cookie jar.
   - id: kesesfigyelo-laravel
-    name: Budapest Transit Delays – Laravel demo
+    name:
+      hu: Késésfigyelő – Laravel-demó
+      en: Budapest Transit Delays – Laravel demo
     url: https://kesesfigyelo-laravel.armands.dev/
     interval_min: 15
     expect_body: kfg-nav-brand
 
   - id: kesesfigyelo-apex
-    name: Budapest Transit Delays – Oracle APEX demo
+    name:
+      hu: Késésfigyelő – Oracle APEX-demó
+      en: Budapest Transit Delays – Oracle APEX demo
     url: https://kesesfigyelo-apex.armands.dev/ords/r/kfg/kesfig/
     interval_min: 15
     timeout_ms: 20000
